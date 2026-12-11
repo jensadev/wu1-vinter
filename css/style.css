@@ -1,12 +1,12 @@
 @font-face {
   font-family: 'KerakNeraka';
-  src: url('./KerakNeraka-8Oaoz.otf');
+  src: url('./KerakNeraka-8Oaoz.otf') format('opentype');
   font-weight: normal;
   font-style: normal;
 }
 
 :root {
-  --color-bg: rgba(103, 157, 157, 0.587);
+  --color-bg: #2f5f6b;
   --color-fg: #fff;
 
   --font-body: sans-serif;
@@ -22,17 +22,12 @@
   --step-5: clamp(4.7348rem, 3.6783rem + 5.2826vw, 7.7723rem);
 }
 
-html, body {
-    height: 100vh;
-}
-
 body {
     margin: 0;
-    padding: 0;
+    min-height: 100vh;
     display: grid;
     place-items: center;
     background-color: var(--color-bg);
-    z-index: -1;
 }
 
 main {
@@ -55,9 +50,10 @@ p {
     font-family: var(--font-body);
 }
 
-canvas {
-    position: absolute;
-    top: 0;
-    left: 0;
+/* Snön: ligger still över hela fönstret och släpper igenom klick */
+#snow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
     z-index: 0;
 }

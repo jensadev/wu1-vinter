@@ -1,75 +1,65 @@
-/* Om du vill ändra snöfärgen */
+/* Snöns färg som [röd, grön, blå], 0–255 */
 const color = [255, 255, 255];
-/* justera hur snabbt snön faller */
+/* Hur snabbt snön faller, prova 1–20 */
 const speed = 5;
-
-/* Ändra här nedanför på egen risk */
+/* Max antal snöflingor samtidigt */
+const maxParticles = 400;
 
 const randomInt = (min, max) => {
   return Math.floor(Math.random() * (max - min)) + min;
 };
 
+/* Skapa en canvas att rita snön på och lägg den i body */
 const canvas = document.createElement("canvas");
-canvas.setAttribute("id", "bg");
+canvas.id = "snow";
 canvas.width = window.innerWidth;
 canvas.height = window.innerHeight;
+document.body.appendChild(canvas);
 
 const ctx = canvas.getContext("2d");
-const pi2 = 2 * Math.PI;
-
-const bodyElement = document.querySelector("body");
-bodyElement.appendChild(canvas);
 
 let particles = [];
 
-window.onresize = () => {
+window.addEventListener("resize", () => {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
-};
-
-window.onscroll = () => {
-  canvas.setAttribute("style", `top: ${window.scrollY}px`);
-};
+});
 
 const spawnParticles = (amount) => {
   for (let i = 0; i < amount; i++) {
-    particles.push(new Particle(randomInt(0, canvas.width), 0, color));
+    particles.push(new Particle(randomInt(0, canvas.width), 0, color, speed));
   }
 };
 
+/* step körs en gång per bildruta (ca 60 ggr/s) */
 const step = () => {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   particles.forEach((particle) => {
-    particle.draw();
-    particle.update();
+    particle.draw(ctx);
+    particle.update(canvas.width, canvas.height);
   });
 
   particles = particles.filter((particle) => !particle.toDelete);
 
-  if (particles.length < 400) {
+  if (particles.length < maxParticles) {
     spawnParticles(3);
   }
 
   window.requestAnimationFrame(step);
 };
 
-window.requestAnimationFrame(step);
-
-/* Ladda in text från URL-parametrar */
-const getQueryParams = () => {
-  const params = new URLSearchParams(window.location.search);
-  const title = params.get('title');
-  const message = params.get('message');
-  return { title, message };
-};
-
-const { title, message } = getQueryParams();
-console.log(`Title: ${title}, Message: ${message}`);
-
-if (title || message) {
-  const titleElement = document.querySelector("#title");
-  if (titleElement) titleElement.textContent = title;
-  const messageElement = document.querySelector("#message");
-  if (messageElement) messageElement.textContent = message;
+/* Respektera användare som stängt av animationer i sitt operativsystem */
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  window.requestAnimationFrame(step);
 }
+
+/* Ladda in text från URL-parametrar, t.ex. ?title=God%20jul&message=Hej */
+const params = new URLSearchParams(window.location.search);
+const title = params.get("title");
+const message = params.get("message");
+
+const titleElement = document.querySelector("#title");
+const messageElement = document.querySelector("#message");
+if (title && titleElement) titleElement.textContent = title;
+if (message && messageElement) messageElement.textContent = message;

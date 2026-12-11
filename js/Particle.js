@@ -1,5 +1,5 @@
 class Particle {
-  constructor(x, y, color) {
+  constructor(x, y, color, speed) {
     this.x = x;
     this.y = y;
     this.dy = (1 + Math.random() * 3) * speed / 5;
@@ -9,17 +9,17 @@ class Particle {
     this.toDelete = false;
   }
 
-  draw() {
+  draw(ctx) {
     ctx.beginPath();
-    ctx.arc(this.x, this.y, this.size, 0, pi2, false);
+    ctx.arc(this.x, this.y, this.size, 0, 2 * Math.PI);
     ctx.fillStyle = this.color;
     ctx.fill();
   }
 
-  update() {
+  update(width, height) {
     this.y += this.dy;
     this.x += this.dx;
-    if (this.y > canvas.height || this.x < 0 || this.x > canvas.width) {
+    if (this.y > height || this.x < 0 || this.x > width) {
       this.toDelete = true;
     }
   }
